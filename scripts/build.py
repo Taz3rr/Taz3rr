@@ -933,7 +933,7 @@ def readme(s):
 {badge('Instagram', '#E4405F', 'instagram', '#ffffff', 'https://www.instagram.com/taz3rrrr/', 'Instagram')}
 {badge('Email', bg, 'gmail', ink, 'mailto:reshamwalaabdurrahmaan@gmail.com', 'Email')}
 
-<sub>Discord is the fastest way to reach me. This profile repaints itself with the seasons, like my portfolio. Now showing: <b>{s['label']}</b>.</sub>
+<sub>Discord is the fastest way to reach me.<br>Now showing: <b>{s['label']}</b>.</sub>
 
 </div>
 """
