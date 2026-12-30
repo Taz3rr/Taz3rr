@@ -4,7 +4,7 @@ The look comes from the portfolio (github.com/Taz3rr/Portfolio): the same
 fonts (Anybody, Instrument Serif, JetBrains Mono), the same four seasons
 (Night, Fall, Winter, Spring) and the same procedural trees and weather.
 
-The page, top to bottom: hero, loadout, journey, contributions, terminal.
+The page, top to bottom: hero, projects, loadout, journey, contributions, terminal.
 
     python scripts/build.py             # the season in season.txt ("auto" = by month)
     python scripts/build.py winter      # switch to a season (saved to season.txt)
@@ -37,19 +37,37 @@ SEASON_FILE = ROOT / 'season.txt'
 CONTRIB_FILE = ART / 'contributions.json'
 
 USER = 'Taz3rr'
-PORTFOLIO = 'https://portfolio-mu-one-3aqkxqrvc0.vercel.app'
+PORTFOLIO = 'https://www.tazer.codes'
 W = 1000
 
 # ---------------------------------------------------------------- content
 
+# (title, status, one line, what it's about, stack). Links are in readme(): an
+# image can't hold them.
+PROJECTS = [
+    ('Hizaro', 'INTERNSHIP', 'Online store backend for a UAE industrial supplier',
+     'Product catalogue, cart, checkout and orders, plus an admin panel where staff turn quotes into orders.',
+     'TYPESCRIPT · NEXT.JS · PAYLOAD CMS · POSTGRESQL'),
+    ('MOBA 5v5 Factions', 'PLAYTEST OPEN', 'Online tactical card game',
+     'A personal project, built with the help of Claude. Unofficial fan project, not affiliated with or endorsed by Moonton.',
+     'TYPESCRIPT · REACT · NODE.JS · SQLITE'),
+    ('Holm', 'OPEN SOURCE', 'Dynamic Island for Windows, by IndraTensei',
+     'I contributed GPU readings, a look of its own for each theme, and typed answers to coding agents.',
+     'RUST · TAURI · SVELTE'),
+    ('Clemar', 'LIVE', 'Discord leveling bot for about 3,000 members',
+     'XP, hero profile cards, a coin economy with a card shop, and a number game members play against each other.',
+     'PYTHON · DISCORD.PY · SQLITE · PILLOW'),
+]
+
 TOOLKIT = [
     ('Languages', 'What I write in', [
-        ('Python', 'python'), ('SQL', '#db'), ('JavaScript', 'javascript'),
+        ('Python', 'python'), ('SQL', '#db'), ('JavaScript', 'javascript'), ('TypeScript', 'typescript'),
         ('HTML', 'html5'), ('CSS', 'css'), ('Java', 'openjdk', 'BASIC')]),
-    ('Bots & backend', 'What my Discord bots are built on', [
+    ('Web & backend', 'What my sites, games and bots are built on', [
+        ('React', 'react'), ('Next.js', 'nextdotjs'), ('Node.js', 'nodedotjs'), ('Payload CMS', 'payloadcms'),
         ('Discord API', 'discord'), ('discord.py', 'python'), ('asyncio', 'python'), ('Pillow', None)]),
     ('Databases', 'Where the data lives', [
-        ('SQLite', 'sqlite'), ('MySQL', 'mysql'), ('Oracle SQL', 'oracle')]),
+        ('PostgreSQL', 'postgresql'), ('SQLite', 'sqlite'), ('MySQL', 'mysql'), ('Oracle SQL', 'oracle')]),
     ('Analytics & BI', 'How I analyse and present it', [
         ('Excel', 'microsoftexcel'), ('Power BI', 'powerbi'), ('Tableau', 'tableau')]),
     ('Dev & deploy', 'How it ships and stays up', [
@@ -68,6 +86,7 @@ LANES = [
     dict(org='Moba Legends: 5v5', role='Bot developer & moderator', start=dt.date(2025, 9, 1), end=None),
     dict(org='True Rippers', role='Esports manager', start=dt.date(2026, 2, 1), end=dt.date(2026, 7, 31),
          mark=(dt.date(2026, 5, 10), 'MLMS Season 1 champions')),
+    dict(org='Hizaro', role='Web developer intern', start=dt.date(2026, 11, 11), end=dt.date(2027, 1, 11), expected=True),
 ]
 
 # ---------------------------------------------------------------- seasons
@@ -538,8 +557,8 @@ def sec_hero(d, ctx):
     b.append(d.text(x - aw, base + 30, aka, 'fm', 12, s['fg'], ls=0.18))
     b.append(d.text(x - aw - 8, base + 31, 'aka', 'fs', 19, s['mute'], anchor='end'))
 
-    b.append(d.text(56, 318, 'I build Discord bots, and turn data into dashboards.', 'fs', 30, s['fg']))
-    b.append(d.text(56, 348, 'DATA SCIENCE & BUSINESS ANALYTICS  ·  PYTHON  ·  SQL  ·  BI', 'fm', 11, s['mute'], ls=0.16))
+    b.append(d.text(56, 318, 'I build web apps, games and bots.', 'fs', 30, s['fg']))
+    b.append(d.text(56, 348, 'WEB DEVELOPER INTERN  ·  DATA SCIENCE STUDENT  ·  TYPESCRIPT  ·  PYTHON  ·  SQL', 'fm', 11, s['mute'], ls=0.16))
 
     status = 'OPEN TO A JOB OR INTERNSHIP  ·  REMOTE  ·  AVAILABLE NOW'
     cw = measure('fm', status, 11, 0.14) + 52
@@ -556,10 +575,43 @@ def sec_hero(d, ctx):
     return ''.join(b), H
 
 
+def wrap(face, text, size, width):
+    """Splits text into lines no wider than `width`."""
+    lines = ['']
+    for word in text.split():
+        longer = f'{lines[-1]} {word}'.strip()
+        if lines[-1] and measure(face, longer, size) > width:
+            lines.append(word)
+        else:
+            lines[-1] = longer
+    return lines
+
+
+def sec_projects(d, ctx):
+    s = d.s
+    gap, pw, ph, top = 16, (W - 96 - 16) / 2, 206, 128
+    H = top + 2 * ph + gap + 40
+    b = [header(d, 84, 'Projects', 'what I have been building', meta='more on tazer.codes')]
+    for i, (name, status, sub, text, stack) in enumerate(PROJECTS):
+        x, y = 48 + (i % 2) * (pw + gap), top + (i // 2) * (ph + gap)
+        g = [f'<rect x="{f1(x)}" y="{y}" width="{f1(pw)}" height="{ph}" rx="16" fill="{s["card"]}" stroke="{s["line"]}"/>']
+        g.append(d.text(x + 22, y + 32, f'0{i + 1}', 'fm', 10, s['mute'], ls=0.18))
+        g.append(d.text(x + pw - 22, y + 32, status, 'fm', 10, s['fg'], ls=0.18, anchor='end'))
+        g.append(d.text(x + 22, y + 68, name.upper(), 'fd', 27, s['fg'], ls=0.01))
+        g.append(f'<rect x="{f1(x + 22)}" y="{y + 78}" width="30" height="3" rx="1.5" fill="{s["hi"]}"/>')
+        g.append(d.text(x + 22, y + 106, sub, 'fs', 19, s['fg']))
+        for j, line in enumerate(wrap('fb', text, 14, pw - 44)):
+            g.append(d.text(x + 22, y + 132 + j * 19, line, 'fb', 14, s['mute']))
+        g.append(d.text(x + 22, y + ph - 18, stack, 'fm', 9.5, s['mute'], ls=0.14))
+        b.append(f'<g style="animation:rise .8s cubic-bezier(.16,1,.3,1) {0.1 + i * 0.08:.2f}s both">{"".join(g)}</g>')
+    return ''.join(b), H
+
+
 def sec_loadout(d, ctx):
     s = d.s
     gap, pw = 16, (W - 96 - 32) / 3
-    ph, top = 214, 128
+    top = 128
+    ph = 130 + 28 * max(math.ceil(len(g[2]) / 2) for g in TOOLKIT)   # room for the longest group
     strip_y = top + 2 * ph + gap + 26
     H = strip_y + 46 + 44
     total = sum(len(g[2]) for g in TOOLKIT) + len(SOFT)
@@ -628,16 +680,19 @@ def sec_journey(d, ctx):
         x1 = xd(min(end, today)) if ln.get('expected') else xd(end)
         lab_w = measure('fb', ln['org'], 17) + 12 + measure('fm', ln['role'].upper(), 9.5, 0.14)
         lx = min(x0, X1 - lab_w)
+        if lx < nx < lx + lab_w:
+            lx = nx - 12 - lab_w   # keep the "now" line from cutting through the name
         g = [d.text(lx, y, ln['org'], 'fb', 17, s['fg'])]
         g.append(d.text(lx + measure('fb', ln['org'], 17) + 12, y - 1, ln['role'].upper(), 'fm', 9.5, s['mute'], ls=0.14))
         by = y + 12
         g.append(f'<rect x="{f1(X0)}" y="{by}" width="{X1 - X0}" height="10" rx="5" fill="{s["line"]}" opacity=".5"/>')
         bar = f'<rect x="{f1(x0)}" y="{by}" width="{f1(max(x1 - x0, 10))}" height="10" rx="5" fill="{s["hi"]}"/>'
         g.append(f'<g style="transform-origin:{f1(x0)}px {by}px;animation:grow 1.4s cubic-bezier(.16,1,.3,1) {0.2 + i * 0.15:.2f}s both">{bar}</g>')
-        if ln.get('expected'):
-            g.append(f'<path d="M{f1(x1 + 6)} {by + 5}H{f1(xd(ln["end"]) - 4)}" stroke="{s["hi"]}" stroke-width="2.5" '
-                     f'stroke-dasharray="3 6" stroke-linecap="round" opacity=".7"/>')
-            g.append(d.text(X1, by + 30, 'EXPECTED JUN 2027', 'fm', 9, s['mute'], ls=0.16, anchor='end'))
+        if ln.get('expected') and today < ln['end']:
+            if xd(ln['end']) - x1 > 14:
+                g.append(f'<path d="M{f1(x1 + 6)} {by + 5}H{f1(xd(ln["end"]) - 4)}" stroke="{s["hi"]}" stroke-width="2.5" '
+                         f'stroke-dasharray="3 6" stroke-linecap="round" opacity=".7"/>')
+            g.append(d.text(X1, by + 30, f'EXPECTED {ln["end"]:%b %Y}'.upper(), 'fm', 9, s['mute'], ls=0.16, anchor='end'))
         if ln['end'] is None:
             g.append(live_mark(d, x1 + 2, by + 5, 0.5))
             g.append(d.text(x1 + 16, by + 9, 'PRESENT', 'fm', 9, s['fg'], ls=0.16))
@@ -772,9 +827,10 @@ def sec_terminal(d, ctx):
         ('whoami', [[('Abdur Rahmaan Reshamwala', fg), ('  ·  aka Taz3r  ·  Mumbai, India', mute)]]),
         ('cat now.txt', [
             [('final year, BASc Data Science & Business Analytics · HSNC University', fg)],
-            [('building Discord bots for a ~2,500-member community', fg)],
+            [('web developer intern on Hizaro, an online store in the UAE', fg)],
+            [('building a card game, open source and a Discord bot', fg)],
             [('● ', hi), ('open to a job or internship (remote), available immediately', fg)]]),
-        ('python -m loadout --top 8', [[('python  sql  discord.py  asyncio  sqlite  power-bi  tableau  linux', fg)]]),
+        ('python -m loadout --top 8', [[('typescript  python  sql  next.js  react  postgresql  discord.py  power-bi', fg)]]),
     ]
     rows = sum(1 + len(o) for _, o in script) + 1
     wx, wy, ww = 48, 36, W - 96
@@ -836,7 +892,7 @@ def sec_terminal(d, ctx):
 # ---------------------------------------------------------------- the page
 
 
-SECTIONS = [sec_hero, sec_loadout, sec_journey, sec_contributions, sec_terminal]
+SECTIONS = [sec_hero, sec_projects, sec_loadout, sec_journey, sec_contributions, sec_terminal]
 
 
 def page_svg(s, ctx):
@@ -861,8 +917,8 @@ def page_svg(s, ctx):
     body += parts
     body.append('</g>')
     body.append(f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="22" fill="none" stroke="{s["line"]}"/>')
-    title = ('Taz3r, aka Abdur Rahmaan Reshamwala: I build Discord bots, and turn data into dashboards. '
-             'Loadout, journey, contributions and a terminal, in the ' + s['label'] + ' season.')
+    title = ('Abdur Rahmaan Reshamwala, also known as Tazer (Taz3r): I build web apps, games and bots. '
+             'Projects, loadout, journey, contributions and a terminal, in the ' + s['label'] + ' season.')
     return d.render(title, ''.join(body))
 
 # ---------------------------------------------------------------- contributions data
@@ -918,9 +974,10 @@ def readme(s):
     key = s['key']
     tools = ', '.join(it[0] for g in TOOLKIT for it in g[2])
     bg, ink = (s['bg2'], s['fg']) if s['dark'] else (s['fill'], s['on_fill'])
-    alt = (f'Taz3r, aka Abdur Rahmaan Reshamwala, Mumbai. I build Discord bots, and turn data into dashboards. '
-           f'Open to a remote job or internship. Loadout: {tools}. Journey: BASc at HSNC University 2024 to 2027, '
-           f'Tartarus 2025, Moba Legends: 5v5 bot developer since 2025, True Rippers 2026 and MLMS Season 1 champions. '
+    work = '; '.join(f'{name}, {sub[0].lower() + sub[1:]}' for name, _, sub, _, _ in PROJECTS)
+    alt = (f'Abdur Rahmaan Reshamwala, also known as Tazer (Taz3r), Mumbai. I build web apps, games and bots. '
+           f'Open to a remote job or internship. Projects: {work}. Loadout: {tools}. Journey: BASc at HSNC University 2024 to 2027, '
+           f'Tartarus 2025, Moba Legends: 5v5 bot developer since 2025, True Rippers 2026 and MLMS Season 1 champions, web developer intern on Hizaro from November 2026 to January 2027. '
            f'Plus my GitHub contributions for the last year.')
     return f"""<!-- Generated by scripts/build.py. Edit the script, not this file. -->
 <div align="center">
@@ -932,6 +989,12 @@ def readme(s):
 {badge('LinkedIn', '#0A66C2', 'linkedin', '#ffffff', 'https://www.linkedin.com/in/abdur-rahmaan-reshamwala-780576363', 'LinkedIn')}
 {badge('Instagram', '#E4405F', 'instagram', '#ffffff', 'https://www.instagram.com/taz3rrrr/', 'Instagram')}
 {badge('Email', bg, 'gmail', ink, 'mailto:reshamwalaabdurrahmaan@gmail.com', 'Email')}
+
+<b>Abdur Rahmaan Reshamwala</b>, also known as <b>Tazer</b>: web developer intern and Data Science student in Mumbai.
+
+<a href="{PORTFOLIO}/projects#hizaro">Hizaro</a> · <a href="https://factions.tazer.codes">Try MOBA 5v5 Factions</a> · <a href="https://github.com/IndraTensei/holm/pulls?q=is%3Apr+author%3ATaz3rr">My work on Holm</a> · <a href="{PORTFOLIO}/projects#clemar">Clemar</a>
+
+<sub>MOBA 5v5 Factions is an unofficial fan project, not affiliated with or endorsed by Moonton.</sub>
 
 <sub>Discord is the fastest way to reach me.<br>Now showing: <b>{s['label']}</b>.</sub>
 
